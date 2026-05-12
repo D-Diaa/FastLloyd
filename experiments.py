@@ -75,8 +75,8 @@ class ExperimentRunner:
         self.eval_metrics = "all" if exp_type == "accuracy" or dataset in accuracy_datasets else "nicv"
         # self.eval_metrics = "nicv"
 
-        values_unscaled = unscale(self.values.copy())
-        self.centroids_gt = KMeans(n_clusters=k).fit(values_unscaled).cluster_centers_
+        values_for_gt = unscale(self.values.copy()) if params_list.get("fixed", True) else self.values.copy()
+        self.centroids_gt = KMeans(n_clusters=k).fit(values_for_gt).cluster_centers_
 
     def run_single_protocol(self, params: Params) -> Dict[str, float]:
         """
@@ -145,6 +145,7 @@ class ExperimentRunner:
                     method=method,
                     post=post,
                     delay=delay,
+                    fixed=self.params_list.get("fixed", True),
                 )
 
                 if method == "none":
@@ -281,6 +282,13 @@ def parse_args() -> Namespace:
         default="submission",
         help="folder for results"
     )
+    parser.add_argument(
+        "--no-fixed",
+        dest="fixed",
+        action="store_false",
+        default=True,
+        help="disable fixed-point arithmetic (default: enabled)"
+    )
     return parser.parse_args()
 
 
@@ -317,7 +325,7 @@ def process_dataset(
 def main() -> None:
     """Main entry point for running experiments."""
     args = parse_args()
-    fixed = True  # Always use fixed-point
+    fixed = args.fixed
     exp_type = args.exp_type
 
     # Set up default parameters

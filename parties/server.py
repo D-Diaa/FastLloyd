@@ -63,7 +63,7 @@ class Server:
         if self.params.dp != "none":
             for x in np.nditer(sums, op_flags=['readwrite']):
                 noise = self.sum_mech.randomise(0)
-                x[...] += to_fixed(noise)
+                x[...] += to_fixed(noise) if self.params.fixed else noise
             for x in np.nditer(counts, op_flags=['readwrite']):
                 x[...] += to_int(self.count_mech.randomise(0))
         return sums, counts

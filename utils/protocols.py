@@ -94,7 +94,7 @@ def mpi_proto(value_lists, params: Params, method="masked"):
         centroids = comm.bcast(client.centroids if not server_process else None, root=1)
 
     comm.print_comm_stats()
-    return to_fixed(centroids), 0
+    return to_fixed(centroids) if params.fixed else centroids, 0
 
 
 def local_proto(value_lists, params: Params, method="masked"):
@@ -169,4 +169,4 @@ def local_proto(value_lists, params: Params, method="masked"):
         centroids = clients[0].centroids
         centroid_history.append(centroids)
 
-    return to_fixed(centroids), unassigned_last_iter
+    return to_fixed(centroids) if params.fixed else centroids, unassigned_last_iter
